@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Binnacle",
+  "version": "0.2.0",
+  "identifier": "com.smyrnapergamum.binnacle",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Binnacle — System & AI Resource Control Center",
+        "width": 1520,
+        "height": 960,
+        "minWidth": 640,
+        "minHeight": 520,
+        "resizable": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi", "deb", "rpm", "appimage", "dmg", "app"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "category": "Utility",
+    "shortDescription": "System & AI Resource Control Center",
+    "longDescription": "Binnacle monitors, analyses and manages CPU, memory, storage, network, GPU and local AI runtimes (Ollama, llama.cpp, LM Studio, vLLM) on Windows, Linux and macOS.",
+    "copyright": "© 2026 smyrna-pergamum — MIT License",
+    "linux": {
+      "deb": { "depends": ["libwebkit2gtk-4.1-0", "libgtk-3-0"] }
+    },
+    "macOS": { "minimumSystemVersion": "11.0" },
+    "windows": {
+      "nsis": { "installMode": "both", "displayLanguageSelector": true, "languages": ["English", "Turkish", "German"] }
+    }
+  }
+}

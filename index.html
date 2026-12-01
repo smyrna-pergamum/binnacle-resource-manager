@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' ipc: http://ipc.localhost ws://127.0.0.1:1420; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <link rel="icon" href="/favicon.svg" />
+  <title>Binnacle — System & AI Resource Control Center</title>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><img src="/binnacle.svg" alt="" /><div><b>BINNACLE</b><small>SYSTEM &amp; AI CONTROL CENTER</small></div></div>
+      <nav class="nav-scroll" id="nav"></nav>
+      <div class="side-foot">
+        <div><span class="dot" id="connDot"></span><b id="connState">Connecting…</b></div>
+        <div id="privState" style="margin-top:4px">—</div>
+        <div id="hostLine" style="margin-top:4px;color:var(--faint)">—</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow" id="viewGroup">MONITOR</div><h1 id="viewTitle">Dashboard</h1></div>
+        <div class="spacer"></div>
+        <div class="top-metrics" id="topMetrics"></div>
+        <button class="btn small" id="elevateBtn" title="Restart with administrator rights" style="display:none">⛨ Elevate</button>
+        <button class="btn small" id="themeBtn" title="Toggle light / dark">◐</button>
+      </header>
+      <div class="view-wrap" id="viewWrap">
+        <div class="preview-banner" id="previewBanner" style="display:none">
+          <b>PREVIEW MODE</b> — this page runs in a normal browser, so all values are <b>simulated</b> and system actions are disabled.
+          Build and run the desktop app (<code>npm run tauri dev</code>) for real telemetry.
+        </div>
+        <div id="view"></div>
+      </div>
+    </main>
+  </div>
+  <div id="modal" class="modal-back"></div>
+  <div id="ctx" class="ctx"></div>
+  <div id="toasts" class="toast-stack"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

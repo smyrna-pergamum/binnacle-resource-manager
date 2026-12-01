@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Binnacle main window: core IPC + events only. No shell/fs plugins are exposed to the web layer.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

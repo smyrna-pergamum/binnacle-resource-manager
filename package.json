@@ -1,0 +1,30 @@
+{
+  "name": "binnacle",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Binnacle — System & AI Resource Control Center (Windows · Linux · macOS)",
+  "license": "MIT",
+  "author": "smyrna-pergamum",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/smyrna-pergamum/binnacle.git"
+  },
+  "homepage": "https://github.com/smyrna-pergamum/binnacle#readme",
+  "bugs": {
+    "url": "https://github.com/smyrna-pergamum/binnacle/issues"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.9.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.0",
+    "vite": "^7.0.0"
+  }
+}
