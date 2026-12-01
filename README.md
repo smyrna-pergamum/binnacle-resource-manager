@@ -5,6 +5,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
   <a href="https://github.com/smyrna-pergamum/binnacle-resource-manager/actions/workflows/build.yml"><img src="https://github.com/smyrna-pergamum/binnacle-resource-manager/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <a href="https://github.com/smyrna-pergamum/binnacle-resource-manager/releases/latest"><img src="https://img.shields.io/github/v/release/smyrna-pergamum/binnacle-resource-manager?label=download" alt="latest release"></a>
 </p>
 
 > **Binnacle**, gemilerde pusulanın ve seyir göstergelerinin durduğu dikmedir; kaptan geminin durumunu tek bakışta oradan okur.
@@ -13,6 +14,35 @@
 Binnacle bir Task Manager klonu değildir: izleme + analiz (Bottleneck Hunter, Memory Leak Hunter, Resource Prediction, Process DNA) + kontrollü yönetim (öncelik, affinity, askıya alma, otomasyon kuralları, Resource Optimizer) + AI altyapısı gözlemi bir arada.
 
 **İlke:** İşletim sisteminin vermediği hiçbir değer uydurulmaz. Desteklenmeyen metrik `N/A` olarak gösterilir. Tarayıcı önizleme modunda tüm değerler simülasyondur ve bu, ekranda sürekli bir bantla belirtilir.
+
+---
+
+## İndir
+
+Hazır kurulum dosyaları **[Releases → en son sürüm](https://github.com/smyrna-pergamum/binnacle-resource-manager/releases/latest)** sayfasındadır:
+
+| Platform | Dosya |
+|---|---|
+| Windows 10/11 (x64) | `Binnacle_<sürüm>_x64-setup.exe` (önerilen) veya `.msi` |
+| Debian / Ubuntu | `.deb` — `sudo apt install ./Binnacle_<sürüm>_amd64.deb` |
+| Fedora / RHEL / openSUSE | `.rpm` — `sudo dnf install ./Binnacle-<sürüm>-1.x86_64.rpm` |
+| Tüm Linux dağıtımları | `.AppImage` — `chmod +x` ve çalıştır |
+| macOS Apple Silicon | `Binnacle_<sürüm>_aarch64.dmg` |
+| macOS Intel | `Binnacle_<sürüm>_x64.dmg` |
+
+> **İmzasız derlemeler:** Dosyalar kod imzalı / notarize değildir. Windows SmartScreen'de **Ek bilgi → Yine de çalıştır**; macOS'ta uygulamaya sağ tık → **Aç** (veya `xattr -dr com.apple.quarantine /Applications/Binnacle.app`).
+
+Sürümler `v*` etiketiyle GitHub Actions'ta otomatik derlenir ve tüm platformlar başarılı olunca yayımlanır.
+
+## Ekran görüntüleri
+
+| | |
+|---|---|
+| ![Linux native dashboard](docs/screenshots/linux-native-dashboard.png) | ![Linux native AI](docs/screenshots/linux-native-ai.png) |
+| ![Dashboard dark](docs/screenshots/preview-dashboard-dark.png) | ![Diagnostics](docs/screenshots/preview-diagnostics.png) |
+| ![Process Explorer](docs/screenshots/preview-processes.png) | |
+
+*Üst satır: Linux üzerinde native uygulama (gerçek telemetri; AI endpoint'leri test sunucusu). Alt satırlar: tarayıcı önizleme modu (simülasyon).*
 
 ---
 
@@ -132,9 +162,23 @@ npm run tauri build      # dağıtım paketi
 - **Linux:** `.deb`, `.rpm`, `.AppImage`
 - **macOS:** `.app` + `.dmg`
 
-Her platform kendi üzerinde derlenir. `.github/workflows/build.yml` dosyası üç platformu GitHub Actions'ta otomatik derler (macOS için Apple Silicon ve Intel ayrı ayrı); `v*` etiketi atıldığında taslak bir release oluşturur.
+Her platform kendi üzerinde derlenir.
 
-**Sadece arayüz:** `npm run dev` ile tarayıcıda simülasyon modunda açılır (sistem eylemleri devre dışıdır).
+### CI ve sürüm yayımlama
+
+[`.github/workflows/build.yml`](.github/workflows/build.yml):
+
+1. **test** — Linux, macOS ve Windows'ta `npm run build`, `cargo clippy -D warnings` ve `cargo test --lib`.
+2. **bundle** — Windows x64, Linux x64, macOS Apple Silicon ve macOS Intel paketleri; her push'ta Actions artifact'ı olarak saklanır.
+3. **release** — `v*` etiketi itildiğinde önce taslak release açılır, dört platformun dosyaları yüklenir, hepsi başarılıysa release yayımlanır. Sürüm notları: [`.github/release-notes.md`](.github/release-notes.md).
+
+Yeni sürüm çıkarmak için `package.json`, `src-tauri/Cargo.toml` ve `src-tauri/tauri.conf.json` içindeki sürümü yükseltip etiketi it:
+
+```bash
+git tag v0.2.1 && git push origin v0.2.1
+```
+
+**Sadece arayüz:** `npm run dev` ile tarayıcıda simülasyon modunda açılır (sistem eylemleri devre dışıdır). Arayüz 480 px genişliğe kadar duyarlıdır: dar pencerede kenar çubuğu ikon şeridine döner, ızgaralar alt alta dizilir, tablolar kendi içinde kayar.
 
 **Headless test:** `binnacle --selftest` toplayıcıyı ve bütün analizleri arayüz olmadan çalıştırır ve bir JSON rapor yazar. CI, hata raporu ve yeni platform portları için kullanılabilir (`binnacle.exe --selftest > report.json`).
 
@@ -161,8 +205,10 @@ Yapılandırma dosyası: `<app config dir>/binnacle.json` (Windows `%APPDATA%\co
 ## Proje yapısı
 
 ```
-binnacle/
-├─ index.html · package.json · vite.config.js
+binnacle-resource-manager/
+├─ index.html · package.json · vite.config.js · LICENSE
+├─ .github/  workflows/build.yml · release-notes.md
+├─ docs/     screenshots/ · brand/binnacle-icon-1024.png
 ├─ public/binnacle.svg               ikon (kaynak)
 ├─ src/
 │  ├─ main.js                        router, olay aboneliği, tema
@@ -189,18 +235,6 @@ binnacle/
 - Kalıcı uzun dönem telemetri (SQLite) ve günler arası karşılaştırma
 - AI tarafında istek başına gecikme, model yükleme süresi, GPU-katman dağılımı
 - Kernel IPC backend'i (kendi OS'un için `platform/myos.rs`)
-
-## Ekran görüntüleri
-
-| | |
-|---|---|
-| ![Linux native dashboard](docs/screenshots/linux-native-dashboard.png) | ![Linux native AI](docs/screenshots/linux-native-ai.png) |
-| ![Dashboard dark](docs/screenshots/preview-dashboard-dark.png) | ![Diagnostics](docs/screenshots/preview-diagnostics.png) |
-| ![Process Explorer](docs/screenshots/preview-processes.png) | |
-
-*Üst satır: Linux üzerinde native uygulama (gerçek telemetri; AI endpoint'leri test sunucusu). Alt satırlar: tarayıcı önizleme modu (simülasyon).*
-
-Yüksek çözünürlüklü uygulama ikonu: [`docs/brand/binnacle-icon-1024.png`](docs/brand/binnacle-icon-1024.png).
 
 ## Lisans
 

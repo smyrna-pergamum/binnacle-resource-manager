@@ -41,10 +41,33 @@ jobs:
       - run: cargo test --lib
         working-directory: src-tauri
 
+  # On a v* tag: create the release as a draft first, so it only becomes
+  # public once every platform has uploaded its files.
+  create-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      id: ${{ steps.create.outputs.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: create
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${TAG#v}"
+          sed "s/{{VERSION}}/${VERSION}/g; s/{{TAG}}/${TAG}/g" .github/release-notes.md > notes.md
+          id=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/releases" \
+            -f tag_name="$TAG" -f name="Binnacle $TAG" -F draft=true -F prerelease=false \
+            -F body=@notes.md --jq .id)
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
   # Build installable bundles for Windows, Linux and macOS (Apple Silicon + Intel).
   bundle:
     name: bundle (${{ matrix.name }})
-    needs: test
+    needs: [test, create-release]
+    if: ${{ !cancelled() && needs.test.result == 'success' && needs.create-release.result != 'failure' }}
     strategy:
       fail-fast: false
       matrix:
@@ -80,10 +103,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           args: ${{ matrix.args }}
-          tagName: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
-          releaseName: 'Binnacle ${{ github.ref_name }}'
-          releaseDraft: true
-          prerelease: false
+          # Empty on branch builds: tauri-action then only builds, no release upload.
+          releaseId: ${{ needs.create-release.outputs.id }}
       - uses: actions/upload-artifact@v4
         with:
           name: binnacle-${{ matrix.name }}
@@ -91,3 +112,15 @@ jobs:
             src-tauri/target/release/bundle/**
             src-tauri/target/*/release/bundle/**
           if-no-files-found: error
+
+  # Every platform succeeded: make the release public.
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [create-release, bundle]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${{ needs.create-release.outputs.id }}" \
+            -F draft=false -f make_latest=true --jq '.html_url'
